@@ -74,8 +74,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
           ))}
         </div>
 
-        {}
-        <div className="mt-6 flex items-center gap-4 flex-wrap">
+        {project.note ? (
+          <p className="mt-6 text-sm text-foreground/60">{project.note}</p>
+        ) : null}
+        <div className={cn("flex items-center gap-4 flex-wrap", links.length ? "mt-6" : "")}>
           {links.map((link, idx) => {
             const Icon = link.icon as
               | React.ComponentType<any>

@@ -78,8 +78,18 @@ const fontOutfit = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Társis Barreto",
-  description: "Portfólio de Társis Barreto. Especialista em React, .NET, Node.js e Arquitetura Limpa. Explore meu laboratório 3D e projetos.",
+  metadataBase: new URL("https://portif-lio-t-rsis.vercel.app"),
+  title: "Társis Barreto · Full-Stack & AI Engineer",
+  description:
+    "Engenheiro de software full stack e de IA: CRMs, agentes de WhatsApp, automações com n8n e sistemas em produção com testes, Row Level Security e CI/CD.",
+  openGraph: {
+    title: "Társis Barreto · Full-Stack & AI Engineer",
+    description: "Do banco de dados ao agente de IA: sistemas que rodam em produção.",
+    url: "https://portif-lio-t-rsis.vercel.app",
+    siteName: "Társis Barreto",
+    locale: "pt_BR",
+    type: "website",
+  },
 };
 
 export default function RootLayout({

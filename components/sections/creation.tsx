@@ -63,7 +63,7 @@ export const Creation: React.FC = () => {
       <ul className="space-y-3 text-base text-white/90">
         <li className="flex items-center gap-3">
           <Zap className="h-5 w-5 text-blue-400 flex-shrink-0" />
-          <span className="font-medium">Full-Stack Developer & AI Engineer</span>
+          <span className="font-medium">Full-Stack & AI Engineer</span>
         </li>
         <li className="flex items-center gap-3">
           <Cpu className="h-5 w-5 text-emerald-400 flex-shrink-0" />
@@ -214,7 +214,7 @@ export const Creation: React.FC = () => {
                 </div>
                 <div className="w-20 h-1.5 bg-gradient-to-r from-blue-400 to-cyan-400 rounded-full mx-auto mb-3" />
                 <p className="text-white/80 text-xl font-semibold">
-                  Full-Stack Developer & AI Engineer
+                  Full-Stack & AI Engineer
                 </p>
               </div>
 

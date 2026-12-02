@@ -33,7 +33,7 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="mt-2 text-sm text-foreground/50">
-              Full-Stack Developer & AI Engineer
+              Full-Stack & AI Engineer
             </p>
           </div>
 

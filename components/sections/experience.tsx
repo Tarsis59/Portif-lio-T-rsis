@@ -6,36 +6,49 @@ import { SectionHeading } from "../ui/section-heading";
 
 const experienceData = [
   {
-    title: "Engenheiro de software",
+    title: "Pesquisador em IA Aplicada (Projeto BAH.IA)",
     company: "Universidade Estadual de Santa Cruz (UESC)",
     companyUrl: "https://www.uesc.br/",
     date: "Jan de 2023 - Dez de 2023",
     description:
-      "Pesquisa e implementação de modelos de Inteligência Artificial no Projeto BAH.IA, com desenvolvimento de APIs em .NET e Python para acelerar a inclusão de IA em plataformas de educação para escolas. Desenvolvimento de APIs em .NET e Python para consumo e integração de dados entre sistemas. Construção de soluções técnicas para processamento e automação de fluxos, aplicadas a um contexto educacional real.",
+      "Pesquisa e implementação de modelos de Inteligência Artificial no Projeto BAH.IA, levando IA a plataformas de educação para escolas. Desenvolvimento de APIs em .NET e Python para consumo e integração de dados entre sistemas, e de soluções para processamento e automação de fluxos aplicadas a um contexto educacional real.",
+    stack: [".NET", "C#", "Python"],
   },
   {
-    title: "Desenvolvimento Mobile",
+    title: "Desenvolvedor Mobile (Restic 36)",
     company: "CEPEDI",
     companyUrl: "https://www.cepedi.org.br/",
     date: "Jul de 2024 - Dez de 2024",
     description:
-      "Atuei no projeto Restic 36 desenvolvendo aplicações mobile com React Native, do levantamento de requisitos à entrega de funcionalidades, em colaboração com equipes multidisciplinares. Interfaces responsivas e componentes reutilizáveis em React Native, com gerenciamento de estado via Redux/Zustand e Context API. Integração com APIs REST e serviços externos, incluindo autenticação de usuários e tratamento de dados. Correção de bugs e melhorias contínuas de performance e usabilidade, com organização e manutenção da base de código.",
+      "Aplicações multiplataforma em React Native, Expo e TypeScript, do levantamento de requisitos à entrega, com equipes multidisciplinares. Componentes reutilizáveis, estado com Redux, Zustand e Context API, integração com APIs REST e autenticação, e melhorias contínuas de performance e usabilidade.",
+    stack: ["React Native", "Expo", "TypeScript", "Firebase"],
   },
   {
-    title: "Engenheiro de software",
+    title: "Engenheiro de Software",
     company: "CroSoften",
     companyUrl: "https://crosoften.com/",
     date: "Jan de 2025 - Dez de 2025",
     description:
-      "Atuei em três frentes: desenvolvimento Android nativo, desenvolvimento web com Angular, e qualidade/QA, com responsabilidade também sobre CI/CD e observabilidade. Módulos Android modernos em Kotlin, com Jetpack Compose, ViewModel, LiveData/StateFlow e arquitetura MVVM. Integração de APIs RESTful e GraphQL com Retrofit/OkHttp, persistência local com Room e sincronização off-line com tratamento de conflito. Painéis administrativos e componentes reutilizáveis em Angular, com módulos lazy-loaded para otimizar tempo de inicialização. Estruturação de estratégia de testes (unitário, integração, UI/E2E) com JUnit, MockK, Espresso, Karma, Jasmine e Cypress, integrados à pipeline de CI/CD para reduzir regressões antes do deploy. Configuração de pipelines em GitLab CI, GitHub Actions e Jenkins, com monitoramento via Firebase Crashlytics, Sentry e SonarQube.",
+      "Três frentes: Android nativo, web com Angular e qualidade, com responsabilidade sobre CI/CD e observabilidade. Módulos em Kotlin com Jetpack Compose, MVVM e sincronização off-line com tratamento de conflito; painéis Angular com APIs REST e GraphQL; estratégia de testes unitários, de UI e E2E (JUnit, MockK, Espresso, Cypress) na pipeline para reduzir regressões antes do deploy.",
+    stack: ["Kotlin", "Jetpack Compose", "Angular", "GraphQL", "GitLab CI", "Sentry"],
   },
   {
     title: "AI & Software Engineer",
     company: "WiseChats",
     companyUrl: "#",
-    date: "Jan de 2026 - Jul de 2026",
+    date: "Jan de 2026 - Jun de 2026",
     description:
-      "Atuei como Engenheiro de Software e IA no desenvolvimento de uma plataforma SaaS e CRM, integrando modelos de linguagem (LLMs) e automações inteligentes a fluxos de negócio reais. Desenvolvimento full-stack de funcionalidades completas em React, Next.js, TypeScript e Node.js/Python. Integração e orquestração de LLMs (OpenAI API, LangChain, embeddings, agentes de IA) para geração de respostas, automação de fluxos e otimização da experiência do usuário. Construção de componentes para captura, organização e gestão de dados de clientes, com integrações via APIs REST e webhooks. Modelagem, consulta e otimização de bancos de dados relacionais e não relacionais (PostgreSQL, MySQL, MongoDB, Redis). Participação ativa em decisões técnicas e evolução da arquitetura do sistema, com deploy em AWS, Vercel e Render via CI/CD.",
+      "Engenharia de software e IA numa plataforma SaaS de CRM. Funcionalidades ponta a ponta em React, Next.js, Node.js e Python; serviços e APIs em NestJS e FastAPI com REST e webhooks; LLMs, LangChain, embeddings e agentes para automação de processos; modelagem e otimização de PostgreSQL e Redis, com deploy em AWS e Vercel via CI/CD.",
+    stack: ["TypeScript", "Python", "NestJS", "FastAPI", "PostgreSQL", "Redis", "AWS"],
+  },
+  {
+    title: "Engenheiro de Software",
+    company: "Nogma",
+    companyUrl: "#",
+    date: "Set de 2026 - Atual",
+    description:
+      "Sistemas em produção para clientes reais, do banco ao agente de IA. CRM com agente de WhatsApp para rede de clínicas (1.868 testes automatizados, custo por resposta −70% com cache de prompt); CRM de leads para rede esportiva, em equipe (216 migrations com Row Level Security, agente correto em 19 de 20 conversas); painel de gestão de obras com assistente de IA (343 arquivos de teste, entregue em 21 fases com 2 auditorias de segurança).",
+    stack: ["TypeScript", "Next.js", "NestJS", "Supabase", "n8n", "OpenAI", "Docker"],
   },
 ];
 
@@ -120,15 +133,22 @@ export const Experience = () => {
                   {item.title}
                 </h3>
 
-                <a
-                  href={item.companyUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-primary font-medium hover:underline mt-1"
-                >
-                  <Briefcase className="w-4 h-4" />
-                  {item.company}
-                </a>
+                {item.companyUrl !== "#" ? (
+                  <a
+                    href={item.companyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-primary font-medium hover:underline mt-1"
+                  >
+                    <Briefcase className="w-4 h-4" />
+                    {item.company}
+                  </a>
+                ) : (
+                  <p className="inline-flex items-center gap-2 text-primary font-medium mt-1">
+                    <Briefcase className="w-4 h-4" />
+                    {item.company}
+                  </p>
+                )}
 
                 <div className="flex items-center gap-2 text-sm text-foreground/50 mt-2">
                   <Calendar className="w-4 h-4" />
@@ -138,6 +158,17 @@ export const Experience = () => {
                 <p className="text-foreground/75 mt-4 text-base leading-relaxed group-hover:text-foreground/90 transition-colors duration-300">
                   {item.description}
                 </p>
+
+                <ul className="mt-4 flex flex-wrap gap-2" aria-label="Tecnologias">
+                  {item.stack.map((t) => (
+                    <li
+                      key={t}
+                      className="rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary/90"
+                    >
+                      {t}
+                    </li>
+                  ))}
+                </ul>
               </div>
             </motion.div>
           </motion.div>

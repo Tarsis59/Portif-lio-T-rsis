@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { ScrollProgress, SmoothScroll } from "./Motion";
 
 interface ClientWrapperProps {
   children: React.ReactNode;
@@ -151,8 +152,9 @@ export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
           <motion.div
             aria-hidden={false}
             className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#030014]"
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
+            initial={{ clipPath: "circle(150% at 50% 50%)" }}
+            exit={{ clipPath: "circle(0% at 50% 50%)", filter: "blur(6px)" }}
+            transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
           >
             <PreloaderParticles />
 
@@ -267,6 +269,8 @@ export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
       )}
 
       {/* ════════ CONTENT ════════ */}
+      <SmoothScroll />
+      <ScrollProgress />
       <div className="relative">{children}</div>
     </>
   );

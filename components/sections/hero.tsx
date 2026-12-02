@@ -1,6 +1,6 @@
 "use client";
 
-import { OrbitControls } from "@react-three/drei";
+import { Environment, Float, Lightformer, MeshDistortMaterial, OrbitControls, Sparkles } from "@react-three/drei";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { motion } from "framer-motion";
 import { ArrowDown, Download, Github, Linkedin, Mail } from "lucide-react";
@@ -10,88 +10,72 @@ import { Button } from "../ui/button";
 import { Spotlight } from "../ui/spotlight";
 
 const nome = "Társis Barreto";
-const cargo = "Full-Stack Developer & AI Engineer";
+const cargo = "Full-Stack & AI Engineer";
 const bio =
-  "Sou um Desenvolvedor Full-Stack especializado na criação de aplicações modernas ponta a ponta, unindo a robustez do ecossistema .NET e Node.js à dinamicidade do React, Next.js e Angular. Nos últimos anos, tenho me destacado na Engenharia de IA, integrando LLMs (OpenAI API) e frameworks como LangChain em produtos SaaS e CRMs, orquestrando agentes inteligentes e aplicando Prompt Engineering para otimizar processos de negócios.";
+  "Construo sistemas de ponta a ponta que rodam em produção para empresas reais: CRMs, agendas, painéis de gestão e agentes de IA que atendem no WhatsApp. Uno engenharia sólida (testes automatizados, Row Level Security no banco, CI/CD) a IA medida por resultados — cada agente que coloco no ar passa por uma bateria de conversas reais antes e depois de cada mudança.";
 
 /* ── 3D Scene ── */
 function SceneContent() {
   const refA = useRef<THREE.Mesh>(null);
-  const refB = useRef<THREE.Mesh>(null);
-  const refC = useRef<THREE.Mesh>(null);
-  const refParticles = useRef<THREE.Group>(null);
+  const refRig = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     if (refA.current) {
       refA.current.rotation.y += delta * 0.45;
       refA.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.12;
     }
-    if (refB.current) {
-      refB.current.rotation.x += delta * 0.3;
-      refB.current.rotation.y -= delta * 0.2;
-      refB.current.rotation.z += delta * 0.12;
-    }
-    if (refC.current) {
-      refC.current.rotation.y += delta * 0.35;
-      refC.current.rotation.x = Math.cos(state.clock.elapsedTime * 0.3) * 0.06;
-    }
-    if (refParticles.current) {
-      refParticles.current.rotation.y += delta * 0.15;
-      refParticles.current.rotation.x += delta * 0.08;
+    // Parallax: the whole sculpture leans toward the pointer.
+    if (refRig.current) {
+      const { x, y } = state.pointer;
+      refRig.current.rotation.y = THREE.MathUtils.damp(refRig.current.rotation.y, x * 0.5, 3, delta);
+      refRig.current.rotation.x = THREE.MathUtils.damp(refRig.current.rotation.x, -y * 0.3, 3, delta);
     }
   });
 
   return (
-    <group>
-      {/* Torus Knot */}
-      <mesh ref={refA} position={[0, 0.05, 0]}>
-        <torusKnotGeometry args={[0.7, 0.2, 140, 18]} />
-        <meshPhysicalMaterial
-          color={"#09bfed"}
-          metalness={0.92}
-          roughness={0.1}
-          emissive={"#09bfed"}
-          emissiveIntensity={0.15}
-          clearcoat={0.85}
-          clearcoatRoughness={0.08}
-          transmission={0.22}
-        />
-      </mesh>
+    <group ref={refRig}>
+      {/* Studio reflections built from light panels: no HDR download */}
+      <Environment resolution={256}>
+        <Lightformer form="rect" intensity={4} color="#09bfed" position={[3, 2, 2]} scale={[3, 1.2, 1]} />
+        <Lightformer form="rect" intensity={3} color="#7000ff" position={[-3, -1, 2]} scale={[3, 1.5, 1]} />
+        <Lightformer form="ring" intensity={2} color="#ffffff" position={[0, 3, -2]} scale={2} />
+      </Environment>
 
-      {/* Icosahedron */}
-      <mesh ref={refB} position={[0, -0.05, 0]}>
-        <icosahedronGeometry args={[0.45, 1]} />
-        <meshStandardMaterial
-          color={"#7000ff"}
-          metalness={0.72}
-          roughness={0.22}
-          emissive={"#7000ff"}
-          emissiveIntensity={0.12}
-        />
-      </mesh>
+      <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.6}>
+        {/* Torus Knot */}
+        <mesh ref={refA} position={[0, 0.05, 0]}>
+          <torusKnotGeometry args={[0.7, 0.2, 220, 32]} />
+          <meshPhysicalMaterial
+            color={"#09bfed"}
+            metalness={1}
+            roughness={0.08}
+            emissive={"#09bfed"}
+            emissiveIntensity={0.08}
+            clearcoat={1}
+            clearcoatRoughness={0.05}
+            iridescence={0.6}
+            iridescenceIOR={1.4}
+          />
+        </mesh>
 
-      {/* Floating particles ring */}
-      <group ref={refParticles}>
-        {[...Array(40)].map((_, i) => {
-          const angle = (i / 40) * Math.PI * 2;
-          const r = 1.05 + Math.sin(i * 0.5) * 0.15;
-          return (
-            <mesh
-              key={i}
-              position={[Math.cos(angle) * r, Math.sin(i * 0.3) * 0.5, Math.sin(angle) * r]}
-            >
-              <sphereGeometry args={[0.025, 6, 6]} />
-              <meshBasicMaterial color={i % 3 === 0 ? "#09bfed" : "#7000ff"} transparent opacity={0.5} />
-            </mesh>
-          );
-        })}
-      </group>
+        {/* Liquid core */}
+        <mesh position={[0, -0.05, 0]}>
+          <icosahedronGeometry args={[0.42, 24]} />
+          <MeshDistortMaterial
+            color={"#7000ff"}
+            emissive={"#3b00a8"}
+            emissiveIntensity={0.35}
+            metalness={0.6}
+            roughness={0.15}
+            distort={0.45}
+            speed={2.2}
+          />
+        </mesh>
+      </Float>
 
-      {/* Background sphere */}
-      <mesh ref={refC} position={[1.2, 0.8, -1]}>
-        <sphereGeometry args={[0.3, 16, 16]} />
-        <meshBasicMaterial color="#7000ff" transparent opacity={0.06} />
-      </mesh>
+      {/* Particle field */}
+      <Sparkles count={90} scale={[3.2, 3.2, 3.2]} size={2.4} speed={0.35} color="#09bfed" opacity={0.8} />
+      <Sparkles count={40} scale={[2.4, 2.4, 2.4]} size={3.2} speed={0.25} color="#a78bfa" opacity={0.7} />
     </group>
   );
 }
@@ -315,7 +299,8 @@ export const Hero: React.FC = () => {
                       <Canvas
                         camera={{ position: [0, 0, 3.5], fov: 50 }}
                         style={{ width: "100%", height: "100%" }}
-                        gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+                        dpr={[1, 1.75]}
+                        gl={{ antialias: true, alpha: true, powerPreference: "high-performance", toneMapping: THREE.ACESFilmicToneMapping }}
                       >
                         <color attach="background" args={["#000000"]} />
                         <ambientLight intensity={0.6} />

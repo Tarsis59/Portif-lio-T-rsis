@@ -11,6 +11,7 @@ const navItems = [
   { name: "Habilidades", href: "#sobre" },
   { name: "Serviços", href: "#servicos" },
   { name: "Experiência", href: "#experiencia" },
+  { name: "Casos", href: "#casos" },
   { name: "Projetos", href: "#projetos" },
   { name: "Certificados", href: "#certificados" },
   { name: "Contato", href: "#contato" },
