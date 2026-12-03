@@ -17,52 +17,6 @@ export type Project = {
 
 export const projectData: Project[] = [
   {
-    title: "Raio-X 2026",
-    description:
-      "Plataforma cívica com dados públicos do TSE sobre candidatos: ETL próprio e IA protegida por guardrails de neutralidade e validação antes de publicar.",
-    tags: ["Next.js", "Python", "Turborepo", "Playwright", "Claude API"],
-    imageUrl: "/images/RAIOX.png",
-    links: [
-      {
-        icon: Github,
-        label: "Código",
-        href: "https://github.com/Tarsis59/raio-x-2026",
-      },
-    ],
-  },
-  {
-    title: "Imersa 3D",
-    description:
-      "SaaS imobiliário em 3D: fotos viram modelos 3D, com viewer web e pipeline de otimização de malhas.",
-    tags: ["Next.js", "Fastify", "Three.js", "glTF", "Turborepo"],
-    imageUrl: "/images/IMERSA3D.png",
-    links: [
-      {
-        icon: Github,
-        label: "Código",
-        href: "https://github.com/Tarsis59/imersa-3d",
-      },
-    ],
-  },
-  {
-    title: "APOSTA-SITE",
-    description:
-      "Análise de apostas esportivas com IA: risco, valor esperado e critério de Kelly, chatbot e app instalável, com provedor de IA reserva e exportação para LGPD.",
-    tags: ["FastAPI", "PostgreSQL", "Redis", "Sentry", "Next.js"],
-    imageUrl: "/images/APOSTA.png",
-    note: "Código privado · demonstração em entrevista",
-    links: [],
-  },
-  {
-    title: "Chat.Interview",
-    description:
-      "Copiloto de entrevistas em tempo real: extensão Chrome, transcrição com Whisper e respostas em streaming em cerca de 2 segundos.",
-    tags: ["Next.js", "Supabase", "Chrome MV3", "Groq"],
-    imageUrl: "/images/CHATINTERVIEW.png",
-    note: "Código privado · demonstração em entrevista",
-    links: [],
-  },
-  {
     title: "ULTRAFLIX",
     description:
       "Plataforma de streaming completa (SPA) construída com Catalogação, favoritos, avaliações e comentários.",
@@ -139,6 +93,67 @@ export const projectData: Project[] = [
     ],
   },
   {
+    title: "Raio-X 2026",
+    description:
+      "Plataforma cívica com dados públicos do TSE sobre candidatos: ETL próprio e IA protegida por guardrails de neutralidade e validação antes de publicar.",
+    tags: ["Next.js", "Python", "Turborepo", "Playwright", "Claude API"],
+    imageUrl: "/images/RAIOX.png",
+    links: [
+      {
+        icon: Github,
+        label: "Código",
+        href: "https://github.com/Tarsis59/raio-x-2026",
+      },
+    ],
+  },
+  {
+    title: "Imersa 3D",
+    description:
+      "SaaS imobiliário em 3D: fotos viram modelos 3D, com viewer web e pipeline de otimização de malhas.",
+    tags: ["Next.js", "Fastify", "Three.js", "glTF", "Turborepo"],
+    imageUrl: "/images/IMERSA3D.png",
+    links: [
+      {
+        icon: Github,
+        label: "Código",
+        href: "https://github.com/Tarsis59/imersa-3d",
+      },
+    ],
+  },
+  {
+    title: "RunLab Analytics",
+    description:
+      "Dashboard de analytics para uma comunidade de 500 membros: upload de base CSV, métricas, conversas, membros e insights.",
+    tags: ["Next.js", "React", "TypeScript", "Recharts", "Framer Motion"],
+    imageUrl: "/images/RUNLAB.png",
+    links: [
+      {
+        icon: Github,
+        label: "Código",
+        href: "https://github.com/Tarsis59/runlab-analytics",
+      },
+      {
+        icon: ExternalLink,
+        label: "Demo",
+        href: "https://runlab-analytics.vercel.app/",
+      },
+    ],
+  },
+  {
+    title: "AdotaPet",
+    description:
+      "MVP web full stack para gestão de animais para adoção: cadastro, fotos, fluxo de adoção e painel administrativo com autenticação JWT.",
+    tags: ["Angular", "Spring Boot", "Java", "PostgreSQL", "Docker"],
+    imageUrl: "/images/ADOTAPET.png",
+    links: [
+      {
+        icon: Github,
+        label: "Código",
+        href: "https://github.com/Tarsis59/adotapet",
+      },
+    ],
+  },
+  {
     title: "ProjectHelix",
     description:
       "API de alta performance desenvolvida com arquitetura em camadas, autenticação com JWT, SignalR e integração com PostgreSQL.",
@@ -151,6 +166,24 @@ export const projectData: Project[] = [
         href: "https://github.com/Tarsis59/ProjectHelix-API",
       },
     ],
+  },
+  {
+    title: "APOSTA-SITE",
+    description:
+      "Análise de apostas esportivas com IA: risco, valor esperado e critério de Kelly, chatbot e app instalável, com provedor de IA reserva e exportação para LGPD.",
+    tags: ["FastAPI", "PostgreSQL", "Redis", "Sentry", "Next.js"],
+    imageUrl: "/images/APOSTA.png",
+    note: "Código privado · demonstração em entrevista",
+    links: [],
+  },
+  {
+    title: "Chat.Interview",
+    description:
+      "Copiloto de entrevistas em tempo real: extensão Chrome, transcrição com Whisper e respostas em streaming em cerca de 2 segundos.",
+    tags: ["Next.js", "Supabase", "Chrome MV3", "Groq"],
+    imageUrl: "/images/CHATINTERVIEW.png",
+    note: "Código privado · demonstração em entrevista",
+    links: [],
   },
 ];
 

@@ -1,124 +1,98 @@
 "use client";
 
-import {
-    Carousel,
-    CarouselContent,
-    CarouselItem,
-    CarouselNext,
-    CarouselPrevious,
-} from "@/components/ui/carousel";
 import { projectData } from "@/lib/data";
-import { motion, AnimatePresence } from "framer-motion";
-import React, { useState, useMemo } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+import React, { useMemo, useState } from "react";
 import { ProjectCard } from "../ui/project-card";
 import { SectionHeading } from "../ui/section-heading";
 
-const allTags = Array.from(new Set(projectData.flatMap((p) => p.tags))).sort();
+/** The eight technologies used by the most projects, most used first. */
+const filterTags = (() => {
+  const count = new Map<string, number>();
+  projectData.forEach((p) => p.tags.forEach((t) => count.set(t, (count.get(t) ?? 0) + 1)));
+  return [...count.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .slice(0, 8)
+    .map(([t]) => t);
+})();
+
+const INITIAL = 6;
+
+const chip = (on: boolean) =>
+  `whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-300 ${
+    on
+      ? "border-primary/40 bg-primary/20 text-primary shadow-lg shadow-primary/10"
+      : "border-white/10 bg-white/[0.03] text-foreground/70 hover:border-white/20 hover:bg-white/[0.06]"
+  }`;
 
 export const Projects: React.FC = () => {
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
 
   const filtered = useMemo(
-    () =>
-      activeTag ? projectData.filter((p) => p.tags.includes(activeTag)) : projectData,
+    () => (activeTag ? projectData.filter((p) => p.tags.includes(activeTag)) : projectData),
     [activeTag],
   );
+  const visible = activeTag || showAll ? filtered : filtered.slice(0, INITIAL);
+  const hidden = filtered.length - visible.length;
 
   return (
-    <motion.section
-      id="projetos"
-      className="w-full py-24 px-4 relative"
-      initial={{ opacity: 0, y: 50 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.8 }}
-    >
-      <div className="max-w-7xl mx-auto relative">
-        <SectionHeading
-          title="Projetos"
-          subtitle="Do front-end à engenharia de IA — soluções completas"
-        />
+    <section id="projetos" className="relative w-full px-4 py-24 sm:px-6">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeading title="Projetos" subtitle="Do front-end à engenharia de IA — soluções completas" />
 
-        {/* Filter tags */}
-        <motion.div
-          className="mt-8 flex flex-wrap justify-center gap-2"
-          initial={{ opacity: 0, y: 10 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2, duration: 0.5 }}
-        >
-          <motion.button
-            onClick={() => setActiveTag(null)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
-              activeTag === null
-                ? "bg-primary/20 text-primary border-primary/30 shadow-lg shadow-primary/10"
-                : "bg-white/[0.03] text-foreground/70 border-white/10 hover:bg-white/[0.06] hover:border-white/20"
-            }`}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Todos
-          </motion.button>
-          {allTags.slice(0, 8).map((tag) => (
-            <motion.button
+        <div role="group" aria-label="Filtrar projetos por tecnologia" className="mt-8 flex flex-wrap justify-center gap-2">
+          <button type="button" aria-pressed={activeTag === null} onClick={() => setActiveTag(null)} className={chip(activeTag === null)}>
+            Todos ({projectData.length})
+          </button>
+          {filterTags.map((tag) => (
+            <button
               key={tag}
+              type="button"
+              aria-pressed={activeTag === tag}
               onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
-                activeTag === tag
-                  ? "bg-primary/20 text-primary border-primary/30 shadow-lg shadow-primary/10"
-                  : "bg-white/[0.03] text-foreground/70 border-white/10 hover:bg-white/[0.06] hover:border-white/20"
-              }`}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              className={chip(activeTag === tag)}
             >
               {tag}
-            </motion.button>
+            </button>
           ))}
-        </motion.div>
-
-        {/* Projects grid */}
-        <div className="mt-12 relative">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeTag || "all"}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.3 }}
-            >
-              <Carousel
-                opts={{ align: "start", loop: true }}
-                className="w-full select-none"
-              >
-                <CarouselContent className="-ml-4 items-stretch py-4">
-                  {filtered.map((project, index) => (
-                    <CarouselItem
-                      key={`${project.title}-${index}`}
-                      className="pl-4 sm:basis-1/2 lg:basis-1/3"
-                    >
-                      <motion.div
-                        className="h-full"
-                        whileHover={{ y: -8 }}
-                        transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                      >
-                        <div className="h-full p-1">
-                          <ProjectCard project={project} />
-                        </div>
-                      </motion.div>
-                    </CarouselItem>
-                  ))}
-                </CarouselContent>
-
-                <div className="hidden md:block">
-                  <CarouselPrevious className="absolute -left-12 top-1/2 -translate-y-1/2 border-primary/20 hover:bg-primary/10 hover:text-primary hover:border-primary transition-all" />
-                  <CarouselNext className="absolute -right-12 top-1/2 -translate-y-1/2 border-primary/20 hover:bg-primary/10 hover:text-primary hover:border-primary transition-all" />
-                </div>
-              </Carousel>
-            </motion.div>
-          </AnimatePresence>
         </div>
+
+        <motion.ul layout className="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {visible.map((project, i) => (
+              <motion.li
+                key={project.title}
+                layout
+                initial={{ opacity: 0, y: 28, scale: 0.97 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 5) * 0.04 }}
+                whileHover={{ y: -6 }}
+                className="h-full"
+              >
+                <ProjectCard project={project} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </motion.ul>
+
+        {!activeTag && filtered.length > INITIAL ? (
+          <div className="mt-10 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((v) => !v)}
+              aria-expanded={showAll}
+              className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-6 py-3 text-sm font-semibold text-primary transition-colors hover:bg-primary/20"
+            >
+              {showAll ? "Mostrar menos" : `Ver todos os projetos (+${hidden})`}
+              <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${showAll ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+          </div>
+        ) : null}
       </div>
-    </motion.section>
+    </section>
   );
 };
 

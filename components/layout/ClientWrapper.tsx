@@ -1,7 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import React, { useEffect, useMemo, useState } from "react";
 import { ScrollProgress, SmoothScroll } from "./Motion";
 
 interface ClientWrapperProps {
@@ -42,12 +42,16 @@ const PreloaderParticles = React.memo(() => {
 
 PreloaderParticles.displayName = "PreloaderParticles";
 
+const HOVER_SELECTOR =
+  'a, button, [data-cursor="hover"], [role="button"], input[type="button"], input[type="submit"], label, select';
+
 export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
   const [loading, setLoading] = useState(true);
-  const [isTouch] = useState(() =>
-    typeof window !== "undefined" && ("ontouchstart" in window || navigator.maxTouchPoints > 0),
-  );
   const [preloaderPhase, setPreloaderPhase] = useState<"enter" | "exit">("enter");
+  // The custom cursor is on only while a real mouse is in use. A touchscreen
+  // notebook reports touch support too, so we decide per pointer event
+  // instead of by device: mouse movement turns it on, a touch turns it off.
+  const [mouseActive, setMouseActive] = useState(false);
 
   const mouseX = useMotionValue(-100);
   const mouseY = useMotionValue(-100);
@@ -58,94 +62,84 @@ export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
   const trailY = useSpring(mouseY, { stiffness: 220, damping: 20, mass: 1 });
 
   const hoverTarget = useMotionValue(1);
-  const hoverSpring = useSpring(hoverTarget, { stiffness: 260, damping: 28, mass: 0.6 });
-  const [hoverScale, setHoverScale] = useState(1);
-
-  useEffect(() => {
-    const unsub = hoverSpring.onChange((v) => setHoverScale(v));
-    return () => unsub();
-  }, [hoverSpring]);
-
-  const clickPulse = useCallback(() => {
-    hoverTarget.set(1.9);
-    setTimeout(() => hoverTarget.set(1), 90);
-  }, [hoverTarget]);
+  const hoverScale = useSpring(hoverTarget, { stiffness: 260, damping: 28, mass: 0.6 });
+  const trailScale = useTransform(hoverScale, (v) => Math.max(0.9, v * 0.95));
 
   /* ── Preloader ── */
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.style.overflow = "hidden";
-      document.body.style.overflow = "hidden";
-    }
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
 
     const exitTimer = setTimeout(() => setPreloaderPhase("exit"), 1800);
     const doneTimer = setTimeout(() => {
       setLoading(false);
-      if (typeof document !== "undefined") {
-        document.documentElement.style.overflow = "";
-        document.body.style.overflow = "";
-      }
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     }, 2300);
 
     return () => {
       clearTimeout(exitTimer);
       clearTimeout(doneTimer);
-      if (typeof document !== "undefined") {
-        document.documentElement.style.overflow = "";
-        document.body.style.overflow = "";
-      }
+      document.documentElement.style.overflow = "";
+      document.body.style.overflow = "";
     };
   }, []);
 
-  /* ── Cursor ── */
+  /* ── Cursor: follow the mouse, switch off on touch or small screens ── */
   useEffect(() => {
-    if (isTouch) return;
-    document.body.style.cursor = "none";
+    const fine = window.matchMedia("(hover: hover) and (min-width: 768px)");
 
-    const moveCursor = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || !fine.matches) {
+        setMouseActive(false);
+        return;
+      }
       mouseX.set(e.clientX);
       mouseY.set(e.clientY);
+      setMouseActive(true);
     };
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") {
+        setMouseActive(false);
+        return;
+      }
+      hoverTarget.set(1.9);
+      setTimeout(() => hoverTarget.set(1), 90);
+    };
+    const onOver = (e: PointerEvent) => {
+      const el = e.target as Element | null;
+      hoverTarget.set(el?.closest?.(HOVER_SELECTOR) ? 1.8 : 1);
+    };
+    const onLeaveWindow = () => setMouseActive(false);
+    const onMedia = () => !fine.matches && setMouseActive(false);
 
-    window.addEventListener("mousemove", moveCursor);
-    window.addEventListener("mousedown", clickPulse);
-
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    document.addEventListener("pointerover", onOver, { passive: true });
+    document.documentElement.addEventListener("mouseleave", onLeaveWindow);
+    fine.addEventListener("change", onMedia);
     return () => {
-      window.removeEventListener("mousemove", moveCursor);
-      window.removeEventListener("mousedown", clickPulse);
-      document.body.style.cursor = "";
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerover", onOver);
+      document.documentElement.removeEventListener("mouseleave", onLeaveWindow);
+      fine.removeEventListener("change", onMedia);
     };
-  }, [isTouch, mouseX, mouseY, clickPulse]);
+  }, [mouseX, mouseY, hoverTarget]);
 
-  /* ── Cursor hover detection ── */
+  const showCursor = mouseActive && !loading;
+
+  // The native cursor is hidden only while the custom one is actually drawn.
   useEffect(() => {
-    if (isTouch) return;
-    const selector =
-      'a, button, [data-cursor="hover"], [role="button"], input[type="button"], input[type="submit"]';
-
-    const handleEnter = () => hoverTarget.set(1.8);
-    const handleLeave = () => hoverTarget.set(1);
-
-    const attach = () => {
-      document.querySelectorAll<HTMLElement>(selector).forEach((el) => {
-        el.addEventListener("mouseenter", handleEnter);
-        el.addEventListener("mouseleave", handleLeave);
-      });
-    };
-
-    attach();
-
-    const observer = new MutationObserver(() => attach());
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    return () => observer.disconnect();
-  }, [isTouch, hoverTarget]);
+    document.documentElement.classList.toggle("has-custom-cursor", showCursor);
+    return () => document.documentElement.classList.remove("has-custom-cursor");
+  }, [showCursor]);
 
   const trailSize = 72;
   const coreSize = 12;
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       {/* ════════ PRELOADER ════════ */}
       <AnimatePresence>
         {loading && (
@@ -225,24 +219,25 @@ export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
       </AnimatePresence>
 
       {/* ════════ CUSTOM CURSOR ════════ */}
-      {!isTouch && !loading && (
+      {showCursor && (
         <>
           {/* Trail glow */}
           <motion.div
             aria-hidden
-            className="pointer-events-none fixed z-[9998] hidden md:block"
-            style={{ x: trailX, y: trailY } as unknown as React.CSSProperties}
+            className="pointer-events-none fixed left-0 top-0 z-[9998]"
+            style={{ x: trailX, y: trailY }}
           >
-            <div
+            <motion.div
               className="rounded-full"
               style={{
                 width: trailSize,
                 height: trailSize,
+                translateX: "-50%",
+                translateY: "-50%",
+                scale: trailScale,
                 background: "rgba(0, 229, 255, 0.12)",
                 boxShadow: "0 0 90px 30px rgba(0, 200, 255, 0.3)",
                 filter: "blur(10px)",
-                transform: `translate(-50%, -50%) scale(${Math.max(0.9, hoverScale * 0.95)})`,
-                willChange: "transform",
               }}
             />
           </motion.div>
@@ -250,18 +245,19 @@ export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
           {/* Core dot */}
           <motion.div
             aria-hidden
-            className="pointer-events-none fixed z-[9999] hidden md:block"
-            style={{ x: cursorX, y: cursorY } as unknown as React.CSSProperties}
+            className="pointer-events-none fixed left-0 top-0 z-[9999]"
+            style={{ x: cursorX, y: cursorY }}
           >
-            <div
+            <motion.div
               className="rounded-full"
               style={{
                 width: coreSize,
                 height: coreSize,
+                translateX: "-50%",
+                translateY: "-50%",
+                scale: hoverScale,
                 backgroundColor: "rgba(0, 200, 255, 1)",
                 boxShadow: "0 0 16px 3px rgba(255,255,255,0.9)",
-                transform: `translate(-50%, -50%) scale(${hoverScale})`,
-                willChange: "transform",
               }}
             />
           </motion.div>
@@ -272,7 +268,7 @@ export const ClientWrapper: React.FC<ClientWrapperProps> = ({ children }) => {
       <SmoothScroll />
       <ScrollProgress />
       <div className="relative">{children}</div>
-    </>
+    </MotionConfig>
   );
 };
 

@@ -4,21 +4,55 @@ import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "fr
 import Lenis from "lenis";
 import { useEffect, useRef, type ReactNode } from "react";
 
-/** Inertial smooth scroll on desktop with a fine pointer; native scroll elsewhere. */
+const HEADER_OFFSET = 72;
+
+/** Document top of an element, ignoring transforms still running on its ancestors. */
+function layoutTop(el: HTMLElement) {
+  let y = 0;
+  for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+  return y;
+}
+
+/**
+ * Inertial smooth scroll on desktop with a fine pointer; native scroll elsewhere.
+ * In-page links land the section just below the fixed header. The target is
+ * measured from layout (offsetTop), so a section still mid-entrance does not
+ * shift where the link lands.
+ */
 export function SmoothScroll() {
   const reduce = useReducedMotion();
   useEffect(() => {
-    if (reduce || !window.matchMedia("(pointer: fine)").matches) return;
-    const lenis = new Lenis({ duration: 1.15, anchors: { offset: -72 }, smoothWheel: true });
+    const smooth = !reduce && window.matchMedia("(pointer: fine)").matches;
+    const lenis = smooth ? new Lenis({ duration: 1.15, smoothWheel: true }) : null;
     let id = 0;
-    const raf = (t: number) => {
-      lenis.raf(t);
+    if (lenis) {
+      const raf = (t: number) => {
+        lenis.raf(t);
+        id = requestAnimationFrame(raf);
+      };
       id = requestAnimationFrame(raf);
+    }
+
+    const onClick = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as Element | null)?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      const hash = a?.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const target = document.getElementById(decodeURIComponent(hash.slice(1)));
+      if (!target) return;
+      e.preventDefault();
+      const top = Math.max(0, layoutTop(target) - HEADER_OFFSET);
+      if (lenis) lenis.scrollTo(top);
+      else window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+      history.replaceState(null, "", hash);
     };
-    id = requestAnimationFrame(raf);
+    // Capture phase: runs before next/link, which then sees defaultPrevented and leaves it to us.
+    document.addEventListener("click", onClick, true);
+
     return () => {
+      document.removeEventListener("click", onClick, true);
       cancelAnimationFrame(id);
-      lenis.destroy();
+      lenis?.destroy();
     };
   }, [reduce]);
   return null;
@@ -38,26 +72,23 @@ export function ScrollProgress() {
 }
 
 /**
- * Scroll-linked entrance: the section rises out of depth (tilted back, scaled
- * down, clipped into a rounded window) and settles flat as it reaches the
- * upper part of the viewport.
+ * Scroll-linked entrance: the section rises a little and fades in as its top
+ * enters the lower part of the viewport. No tilt, scale or clipping, so tall
+ * sections never spill over their neighbours, and once settled the wrapper has
+ * no transform left (text stays sharp, fixed/sticky children keep working).
  */
 export function ScrollScene({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.35"] });
-  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 22, mass: 0.4 });
-  const scale = useTransform(p, [0, 1], [0.86, 1]);
-  const rotateX = useTransform(p, [0, 1], [18, 0]);
-  const opacity = useTransform(p, [0, 0.6, 1], [0, 0.85, 1]);
-  const inset = useTransform(p, [0, 1], [14, 0]);
-  const radius = useTransform(p, [0, 1], [48, 0]);
-  const clipPath = useTransform([inset, radius], ([i, r]: number[]) => (i < 0.05 ? "none" : `inset(${i}% ${i / 2}% 0% ${i / 2}% round ${r}px)`));
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.7"] });
+  const p = useSpring(scrollYProgress, { stiffness: 120, damping: 26, mass: 0.4 });
+  const y = useTransform(p, (v) => (v > 0.995 ? 0 : (1 - v) * 56));
+  const opacity = useTransform(p, [0, 1], [0.25, 1]);
 
   if (reduce) return <div className="w-full">{children}</div>;
   return (
-    <div ref={ref} className="w-full [perspective:1600px]">
-      <motion.div style={{ scale, rotateX, opacity, clipPath, transformOrigin: "50% 0%" }} className="w-full will-change-transform">
+    <div ref={ref} className="w-full">
+      <motion.div style={{ y, opacity }} className="w-full">
         {children}
       </motion.div>
     </div>

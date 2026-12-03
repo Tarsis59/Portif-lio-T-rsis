@@ -24,7 +24,7 @@
   --ring: rgba(0, 229, 255, 0.15);
 
   --muted: rgba(255, 255, 255, 0.15);
-  --muted-foreground: rgba(0, 0, 0, 0.64);
+  --muted-foreground: rgba(255, 255, 255, 0.65);
 
   --accent: rgba(255, 255, 255, 0.15);
   --accent-foreground: #f8f9fa;
@@ -33,12 +33,24 @@
   --destructive-foreground: #ffffff;
 
   --radius: 0.75rem;
+}
 
+/* Native smooth scroll only when Lenis is not driving the page (touch, reduced motion). */
+html:not(.lenis) {
   scroll-behavior: smooth;
 }
 
-html {
-  scroll-behavior: smooth;
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 /* ── Base ── */
@@ -50,9 +62,17 @@ html {
   }
 
   html,
-  body,
-  #__next {
-    height: 100%;
+  body {
+    min-height: 100%;
+  }
+
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
   }
 
   * {
@@ -70,10 +90,10 @@ html {
     font-feature-settings: "rlig" 1, "calt" 1;
   }
 
-  @media (min-width: 768px) {
-    html {
-      cursor: none;
-    }
+  /* Native cursor hidden only while the custom cursor is drawn (set in ClientWrapper). */
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none !important;
   }
 
   /* Skip to content — accessibility */

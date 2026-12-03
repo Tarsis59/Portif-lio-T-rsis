@@ -16,7 +16,7 @@ export function Certificates() {
   return (
     <motion.section
       id="certificados"
-      className="w-full py-24 px-4 relative overflow-hidden"
+      className="w-full py-24 px-4 sm:px-6 relative overflow-hidden"
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
@@ -65,8 +65,8 @@ export function Certificates() {
             {}
             {}
             <div className="hidden md:block">
-              <CarouselPrevious className="absolute -left-12 top-1/2 -translate-y-1/2 border-primary/20 hover:bg-primary/10 hover:text-primary hover:border-primary" />
-              <CarouselNext className="absolute -right-12 top-1/2 -translate-y-1/2 border-primary/20 hover:bg-primary/10 hover:text-primary hover:border-primary" />
+              <CarouselPrevious className="absolute left-1 top-1/2 z-10 bg-background/80 2xl:-left-12 2xl:bg-transparent -translate-y-1/2 border-primary/20 hover:bg-primary/10 hover:text-primary hover:border-primary" />
+              <CarouselNext className="absolute right-1 top-1/2 z-10 bg-background/80 2xl:-right-12 2xl:bg-transparent -translate-y-1/2 border-primary/20 hover:bg-primary/10 hover:text-primary hover:border-primary" />
             </div>
           </Carousel>
         </div>

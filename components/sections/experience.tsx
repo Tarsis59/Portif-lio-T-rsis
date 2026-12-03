@@ -54,11 +54,6 @@ const experienceData = [
 
 const sortedExperience = [...experienceData].reverse();
 
-const timelineVariants: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.18 } },
-};
-
 const itemVariants: Variants = {
   hidden: { opacity: 0, x: -48 },
   visible: {
@@ -87,28 +82,27 @@ const cardVariants: Variants = {
 
 export const Experience = () => {
   return (
-    <section id="experiencia" className="w-full max-w-4xl mx-auto py-24 px-4">
+    <section id="experiencia" className="w-full max-w-5xl mx-auto py-24 px-4 sm:px-6">
       <SectionHeading title="Experiência" subtitle="Minha jornada profissional" />
 
-      <motion.div
-        className="relative flex flex-col mt-12"
-        variants={timelineVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.3 }}
-      >
+      {/* Each entry reveals on its own: the whole timeline is taller than a phone screen,
+          so a single threshold on the container would never be reached there. */}
+      <div className="relative flex flex-col mt-12">
         {/* Animated timeline line */}
-        <div className="absolute left-4 top-0 w-0.5 h-full z-0 bg-gradient-to-b from-primary/60 via-primary/30 to-transparent" />
+        <div className="absolute left-4 top-2 bottom-0 w-0.5 -translate-x-1/2 z-0 bg-gradient-to-b from-primary/70 via-primary/35 to-primary/5" />
 
         {sortedExperience.map((item, i) => (
           <motion.div
             key={item.company + i}
             className="relative pl-12 mb-10 z-10"
             variants={itemVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.15 }}
           >
             {/* Circle indicator */}
             <motion.div
-              className="absolute -left-0.5 top-1 flex items-center justify-center"
+              className="absolute left-0 top-1 flex h-8 w-8 items-center justify-center"
               variants={circleVariants}
             >
               <motion.div
@@ -120,7 +114,7 @@ export const Experience = () => {
 
             {/* Glass card */}
             <motion.div variants={cardVariants}>
-              <div className="p-6 bg-white/[0.03] backdrop-blur-xl border border-white/[0.08] rounded-xl shadow-lg hover:border-primary/40 hover:bg-white/[0.05] transition-all duration-500 group">
+              <div className="p-6 bg-white/[0.03] border border-white/[0.08] rounded-xl shadow-lg hover:border-primary/40 hover:bg-white/[0.05] transition-all duration-500 group">
                 {/* Current badge */}
                 {i === 0 && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-xs font-semibold text-primary mb-3">
@@ -173,7 +167,7 @@ export const Experience = () => {
             </motion.div>
           </motion.div>
         ))}
-      </motion.div>
+      </div>
     </section>
   );
 };

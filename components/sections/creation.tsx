@@ -98,7 +98,7 @@ export const Creation: React.FC = () => {
   return (
     <motion.section
       id="criacao"
-      className="w-full py-24 px-4 relative overflow-hidden bg-background/30"
+      className="w-full py-24 px-4 sm:px-6 relative overflow-hidden bg-background/30"
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}

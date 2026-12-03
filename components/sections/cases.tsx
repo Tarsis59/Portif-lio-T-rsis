@@ -110,7 +110,7 @@ function CaseCard({ item, index }: { item: Case; index: number }) {
   const glow = useTransform([glowX, glowY], ([x, y]: string[]) => `radial-gradient(32rem circle at ${x} ${y}, rgba(9,191,237,0.12), transparent 45%)`);
 
   const onMove = (e: MouseEvent<HTMLElement>) => {
-    if (reduce) return;
+    if (reduce || !window.matchMedia("(hover: hover) and (min-width: 1024px)").matches) return;
     const r = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width - 0.5);
     my.set((e.clientY - r.top) / r.height - 0.5);
@@ -125,11 +125,11 @@ function CaseCard({ item, index }: { item: Case; index: number }) {
       onMouseMove={onMove}
       onMouseLeave={onLeave}
       style={reduce ? undefined : { rotateX: rx, rotateY: ry, transformPerspective: 1200 }}
-      initial={reduce ? false : { opacity: 0, y: 80, rotateX: 28, scale: 0.92, filter: "blur(12px)" }}
-      whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.25 }}
-      transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1], delay: index * 0.08 }}
-      className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.03] p-6 shadow-2xl backdrop-blur-xl transition-colors duration-500 hover:border-primary/40 sm:p-10"
+      initial={reduce ? false : { opacity: 0, y: 48 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1], delay: Math.min(index, 1) * 0.06 }}
+      className="group relative overflow-hidden rounded-3xl border border-white/[0.08] bg-white/[0.03] p-6 shadow-2xl transition-colors duration-500 hover:border-primary/40 sm:p-10"
     >
       <motion.div aria-hidden className="pointer-events-none absolute inset-0" style={{ background: glow }} />
       <div className="relative grid gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
@@ -184,8 +184,8 @@ function CaseCard({ item, index }: { item: Case; index: number }) {
 }
 
 export const Cases = () => (
-  <section id="casos" className="relative w-full px-4 py-24">
-    <div className="mx-auto max-w-6xl">
+  <section id="casos" className="relative w-full px-4 py-24 sm:px-6">
+    <div className="mx-auto max-w-7xl">
       <SectionHeading title="Sistemas em Produção" subtitle="Do problema do cliente ao resultado medido" />
       <div className="flex flex-col gap-10 [perspective:1400px]">
         {cases.map((c, i) => (

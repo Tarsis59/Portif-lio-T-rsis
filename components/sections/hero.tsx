@@ -132,7 +132,7 @@ export const Hero: React.FC = () => {
   return (
     <section
       id="inicio"
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-gradient-to-br from-background via-background to-slate-950"
+      className="relative flex min-h-[100svh] w-full items-center justify-center overflow-hidden py-24 lg:py-0 bg-gradient-to-br from-background via-background to-slate-950"
     >
       {/* Spotlights */}
       <Spotlight className="pointer-events-none -top-40 left-0 md:-top-20 md:left-60" fill="rgba(9,191,237,0.15)" />
@@ -165,7 +165,7 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, x: -40 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="order-2 lg:order-1"
+            className="order-1"
           >
             <motion.p
               initial={{ opacity: 0, y: 20 }}
@@ -280,7 +280,7 @@ export const Hero: React.FC = () => {
             initial={{ opacity: 0, y: 30, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-            className="order-1 flex items-center justify-center lg:order-2"
+            className="order-2 flex items-center justify-center"
           >
             <div className="relative w-full max-w-md transform-gpu">
               {/* Rotating border gradient */}
@@ -355,7 +355,7 @@ export const Hero: React.FC = () => {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.3, duration: 0.6 }}
-        className="absolute bottom-8 left-1/2 z-20 -translate-x-1/2"
+        className="absolute bottom-8 left-1/2 z-20 hidden -translate-x-1/2 lg:block"
       >
         <motion.div
           animate={{ y: [0, 12, 0] }}

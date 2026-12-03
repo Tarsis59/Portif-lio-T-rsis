@@ -84,7 +84,7 @@ export const Contact: React.FC = () => {
   return (
     <motion.section
       id="contato"
-      className="w-full max-w-7xl mx-auto py-24 px-4 relative overflow-hidden"
+      className="w-full max-w-7xl mx-auto py-24 px-4 sm:px-6 relative overflow-hidden"
       initial={{ opacity: 0, y: 50 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
